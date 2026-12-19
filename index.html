@@ -374,9 +374,16 @@ footer a:hover{color:var(--gold)}
   var imageMap = {};
 
   function publicImage(path) {
-    if (!path) return '';
-    return sb.storage.from('vault-images').getPublicUrl(path).data.publicUrl;
+  if (!path) return '';
+
+  if (path.startsWith('https://')) {
+    return path;
   }
+
+  path = path.replace(/^vault-images\//, '');
+
+  return sb.storage.from('vault-images').getPublicUrl(path).data.publicUrl;
+}
 
   function comparison(before, after, label, fallbackFilter) {
     if (before && after) {

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VAULT Admin</title>
+<style>
+body{margin:0;background:#f5f4ef;color:#171714;font:15px system-ui;padding:24px}
+main{max-width:620px;margin:30px auto}
+section{background:white;padding:22px;border-radius:18px;margin:16px 0}
+h1{letter-spacing:4px}
+label{display:block;margin:14px 0 6px;font-weight:650}
+input,select,button{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ddd;border-radius:10px;font:inherit}
+button{background:#171714;color:white;border:0;margin-top:18px;font-weight:700}
+p{color:#777;line-height:1.6}
+.hidden{display:none}
+#status{margin-top:12px;color:#795d20}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+img{width:100%;height:130px;object-fit:cover;margin-top:8px;border-radius:8px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>VAULT <span style="color:#b8954b">ADMIN</span></h1>
+<p>Private image manager. Only sign in with your VAULT admin account. Never share your password.</p>
+
+<section id="loginBox">
+<h2>Admin Login</h2>
+<label>Email</label>
+<input id="email" type="email" value="hashilhazz@gmail.com" autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password">
+<button id="login">Log in</button>
+<p id="loginStatus"></p>
+</section>
+
+<section id="manageBox" class="hidden">
+<h2>Before / After Upload</h2>
+<label>Section</label>
+<select id="collection">
+<option value="nature-travel">Nature &amp; Travel</option>
+<option value="cinematic">Cinematic</option>
+<option value="portrait">Portrait</option>
+<option value="products">Product cards</option>
+</select>
+
+<label>Preset / Product</label>
+<select id="preset"></select>
+
+<div class="row">
+<div>
+<label>Before image</label>
+<input id="before" type="file" accept="image/jpeg,image/png,image/webp">
+<img id="bp" class="hidden">
+</div>
+<div>
+<label>After image</label>
+<input id="after" type="file" accept="image/jpeg,image/png,image/webp">
+<img id="ap" class="hidden">
+</div>
+</div>
+
+<button id="upload">Upload images</button>
+<p id="status"></p>
+<button id="logout" style="background:#777">Log out</button>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=window.supabase.createClient(
+"https://rxwrnfzyhguogbcsdcth.supabase.co",
+"sb_publishable_aDNTSCZ-70JF12zw_9hYzw_IJoPWFPy"
+);
+
+const $=id=>document.getElementById(id);
+
+const lists={
+"nature-travel":[
+"Travel Cinematic","Golden Trail","Forest Mist",
+"Ocean Breeze","Desert Glow","Alpine Blue"
+],
+"cinematic":[
+"Teal and Orange","Midnight Neon","Faded Film",
+"Noir Frame","Warm Epic","Cold Dawn"
+],
+"portrait":[
+"Soft Skin","Golden Face","Clean Studio",
+"Moody Light","Warm Matte","Bright Airy"
+],
+"products":[
+"VAULT Cinematic","VAULT Moody","VAULT Nature"
+]
+};
+
+function fill(){
+$("preset").innerHTML=lists[$("collection").value]
+.map(n=>`<option>${n}</option>`).join("");
+}
+
+$("collection").onchange=fill;
+fill();
+
+function preview(input,img){
+$(input).onchange=()=>{
+const f=$(input).files[0];
+if(f){
+$(img).src=URL.createObjectURL(f);
+$(img).classList.remove("hidden");
+}
+};
+}
+
+preview("before","bp");
+preview("after","ap");
+
+function loggedIn(){
+$("loginBox").classList.add("hidden");
+$("manageBox").classList.remove("hidden");
+}
+
+$("login").onclick=async()=>{
+$("loginStatus").textContent="Signing in…";
+const {error}=await sb.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+$("loginStatus").textContent=error?error.message:"Login successful";
+if(!error)loggedIn();
+};
+
+(async()=>{
+const {data}=await sb.auth.getSession();
+if(data.session)loggedIn();
+})();
+
+$("logout").onclick=async()=>{
+await sb.auth.signOut();
+location.reload();
+};
+
+async function put(file,side,collection,preset){
+const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+const path=`${collection}/${encodeURIComponent(preset)}/${side}-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+const {error}=await sb.storage.from("vault-images").upload(
+path,file,{contentType:file.type,upsert:false}
+);
+
+if(error)throw error;
+return path;
+}
+
+$("upload").onclick=async()=>{
+const b=$("before").files[0];
+const a=$("after").files[0];
+const c=$("collection").value;
+const p=$("preset").value;
+
+if(!b||!a){
+$("status").textContent="Choose both Before and After images.";
+return;
+}
+
+$("upload").disabled=true;
+$("status").textContent="Uploading…";
+
+try{
+const [before_path,after_path]=await Promise.all([
+put(b,"before",c,p),
+put(a,"after",c,p)
+]);
+
+const {error}=await sb.from("vault_images").upsert({
+collection:c,
+preset_name:p,
+before_path,
+after_path
+},{onConflict:"collection,preset_name"});
+
+if(error)throw error;
+
+$("status").textContent="Uploaded successfully. Refresh the public website to see the images.";
+$("before").value="";
+$("after").value="";
+
+}catch(e){
+$("status").textContent="Upload failed: "+e.message;
+}finally{
+$("upload").disabled=false;
+}
+};
+</script>
+</body>
+</html>

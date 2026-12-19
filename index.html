@@ -330,7 +330,7 @@ var AFTER='travel-after.jpg.jpeg';
       document.getElementById('cvT').textContent=c.n;
       document.getElementById('cvD').textContent=c.d;
       document.getElementById('cvBuy').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hi VAULT, I want the '+c.n+' presets');
-      pg.innerHTML=c.p.map(function(x,i){return '<div class="pc"><div class="pcmp">'+(x[2]?'<img class="pimg b" src="'+IMG+'" alt="Before" onerror="this.style.display=\'none\'"><img class="pimg a" src="'+IMG+'" alt="After" onerror="this.style.display=\'none\'">':'<div class="scene b"></div><div class="scene a" style="filter:'+x[1]+'"></div>')+'<span class="ptag l">Before</span><span class="ptag r">After</span><div class="pdv"></div><input type="range" min="0" max="100" value="50" aria-label="Compare '+x[0]+'"></div><h4>'+x[0]+'</h4><p>Preset '+(i+1)+' of '+c.p.length+'</p></div>'}).join('');
+      pg.innerHTML=c.p.map(function(x,i){return '<div class="pc"><div class="pcmp">'+(x[2]?'<img class="pimg b" src="'+BEFORE+'" alt="Before"><img class="pimg a" src="'+AFTER+'" alt="After">':'<div class="scene b"></div><div class="scene a" style="filter:'+x[1]+'"></div>')+'<span class="ptag l">Before</span><span class="ptag r">After</span><div class="pdv"></div><input type="range" min="0" max="100" value="50" aria-label="Compare '+x[0]+'"></div><h4>'+x[0]+'</h4><p>Preset '+(i+1)+' of '+c.p.length+'</p></div>'}).join('');
       v.hidden=false;window.scrollTo(0,0);
     }else{
       home.forEach(function(e){e.style.display=''});

@@ -397,10 +397,19 @@ footer a:hover{color:var(--gold)}
   return result.data.publicUrl;
 }
 
+    window.vaultFix = function (img) {
+    if (img.dataset.retry) return;
+    img.dataset.retry = '1';
+    var s = img.getAttribute('src') || '';
+    img.src = s.indexOf('%2520') > -1
+      ? s.replace(/%2520/g, '%20')
+      : s.replace(/%20/g, '%2520');
+  };
+
   function comparison(before, after, label, fallbackFilter) {
     if (before && after) {
-      return '<img class="b" src="' + before + '" alt="Before">' +
-        '<img class="a" src="' + after + '" alt="After">';
+      return '<img class="b" src="' + before + '" alt="Before" onerror="vaultFix(this)">' +
+        '<img class="a" src="' + after + '" alt="After" onerror="vaultFix(this)">';
     }
 
     return '<div class="scene b"></div>' +

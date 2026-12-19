@@ -308,50 +308,217 @@ footer a:hover{color:var(--gold)}
 <p class="dev">Developed &amp; Designed by </p><p class="dev">Muhammed Hashil K </p><p class="dev">Phone <a href="tel:+919188605041">9188605041</a></p>
 </main>
 
-<script>
-  var btn=document.getElementById('menuBtn'),links=document.getElementById('navLinks');
-  btn.addEventListener('click',function(){var o=links.classList.toggle('open');btn.setAttribute('aria-expanded',o)});
-  links.addEventListener('click',function(){links.classList.remove('open');btn.setAttribute('aria-expanded',false)});
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  /* ===== COLLECTIONS: edit names, count and look of presets here ===== */
-  var BEFORE='travel-before.jpg.jpeg';
-var AFTER='travel-after.jpg.jpeg';
-  var WA='917356049435'; /* WhatsApp number for the Buy button on collection pages */
-  var C={
-    'nature-travel':{n:'Nature & Travel',d:'Natural tones. Beautiful memories.',p:[['Travel Cinematic','',1],['Golden Trail','saturate(1.5) sepia(.3) hue-rotate(-10deg)'],['Forest Mist','saturate(1.2) hue-rotate(35deg) brightness(.95)'],['Ocean Breeze','saturate(1.4) hue-rotate(160deg)'],['Desert Glow','saturate(1.6) sepia(.5) contrast(1.1)'],['Alpine Blue','saturate(1.2) hue-rotate(190deg) contrast(1.1)']]},
-    'cinematic':{n:'Cinematic',d:'Make every frame a story.',p:[['Teal and Orange','saturate(1.5) contrast(1.3) hue-rotate(-30deg)'],['Midnight Neon','saturate(1.8) contrast(1.4) hue-rotate(120deg) brightness(.75)'],['Faded Film','saturate(.7) sepia(.4) contrast(.95) brightness(1.1)'],['Noir Frame','grayscale(1) contrast(1.4) brightness(.85)'],['Warm Epic','saturate(1.4) sepia(.35) contrast(1.25)'],['Cold Dawn','saturate(1.1) hue-rotate(170deg) contrast(1.2) brightness(.9)']]},
-    'portrait':{n:'Portrait',d:'Timeless tones for every face.',p:[['Soft Skin','saturate(.85) sepia(.2) brightness(1.12)'],['Golden Face','saturate(1.2) sepia(.45) brightness(1.05)'],['Clean Studio','saturate(.9) contrast(1.05) brightness(1.15)'],['Moody Light','saturate(.8) contrast(1.35) brightness(.8)'],['Warm Matte','saturate(.9) sepia(.35) contrast(.9)'],['Bright Airy','saturate(.8) brightness(1.25) contrast(.9)']]}
-  };
-  var pg=document.getElementById('pgrid');
-  document.addEventListener('input',function(e){if(e.target.type==='range')e.target.parentNode.style.setProperty('--pos',e.target.value+'%')});
-  function route(h){
-    if(h===undefined)h=location.hash.slice(1);var c=C[h],v=document.getElementById('cview');
-    var home=document.querySelectorAll('.hero,#collections,#products,#faq,#about,#contact');
-    if(c){
-      home.forEach(function(e){e.style.display='none'});
-      document.getElementById('cvK').textContent=c.p.length+' presets';
-      document.getElementById('cvT').textContent=c.n;
-      document.getElementById('cvD').textContent=c.d;
-      document.getElementById('cvBuy').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hi VAULT, I want the '+c.n+' presets');
-      pg.innerHTML=c.p.map(function(x,i){return '<div class="pc"><div class="pcmp">'+(x[2]?'<img class="pimg b" src="'+BEFORE+'" alt="Before"><img class="pimg a" src="'+AFTER+'" alt="After">':'<div class="scene b"></div><div class="scene a" style="filter:'+x[1]+'"></div>')+'<span class="ptag l">Before</span><span class="ptag r">After</span><div class="pdv"></div><input type="range" min="0" max="100" value="50" aria-label="Compare '+x[0]+'"></div><h4>'+x[0]+'</h4><p>Preset '+(i+1)+' of '+c.p.length+'</p></div>'}).join('');
-      v.hidden=false;window.scrollTo(0,0);
-    }else{
-      home.forEach(function(e){e.style.display=''});
-      v.hidden=true;
-      if(h){var t=document.getElementById(h);if(t)t.scrollIntoView()}
+<script>
+const sb = window.supabase.createClient(
+  "https://rxwrnfzyhguogbcsdcth.supabase.co",
+  "sb_publishable_aDNTSCZ-70JF12zw_9hYzw_IJoPWFPy"
+);
+
+var btn=document.getElementById('menuBtn');
+var links=document.getElementById('navLinks');
+
+btn.addEventListener('click',function(){
+  var o=links.classList.toggle('open');
+  btn.setAttribute('aria-expanded',o);
+});
+
+links.addEventListener('click',function(){
+  links.classList.remove('open');
+  btn.setAttribute('aria-expanded',false);
+});
+
+var WA='917356049435';
+
+var C={
+'nature-travel':{
+ n:'Nature & Travel',
+ d:'Natural tones. Beautiful memories.',
+ p:['Travel Cinematic','Golden Trail','Forest Mist','Ocean Breeze','Desert Glow','Alpine Blue']
+},
+'cinematic':{
+ n:'Cinematic',
+ d:'Make every frame a story.',
+ p:['Teal and Orange','Midnight Neon','Faded Film','Noir Frame','Warm Epic','Cold Dawn']
+},
+'portrait':{
+ n:'Portrait',
+ d:'Timeless tones for every face.',
+ p:['Soft Skin','Golden Face','Clean Studio','Moody Light','Warm Matte','Bright Airy']
+}
+};
+
+var images={};
+
+function publicImage(path){
+  if(!path) return '';
+  return sb.storage.from('vault-images').getPublicUrl(path).data.publicUrl;
+}
+
+async function loadVaultImages(){
+  const {data,error}=await sb
+    .from('vault_images')
+    .select('*');
+
+  if(error){
+    console.error('VAULT image loading error:',error);
+    return;
+  }
+
+  images={};
+
+  (data||[]).forEach(row=>{
+    images[row.collection+'|'+row.preset_name]={
+      before:publicImage(row.before_path),
+      after:publicImage(row.after_path)
+    };
+  });
+
+  renderProducts();
+
+  if(C[location.hash.slice(1)]){
+    route(location.hash.slice(1));
+  }
+}
+
+function comparison(before,after,label,extraClass=''){
+  if(!before || !after) return '';
+
+  return `
+  <div class="pcmp ${extraClass}">
+    <img class="b" src="${before}" alt="${label} Before">
+    <img class="a" src="${after}" alt="${label} After">
+    <span class="ptag l">Before</span>
+    <span class="ptag r">After</span>
+    <div class="pdv"></div>
+    <input type="range" min="0" max="100" value="50"
+      aria-label="Compare ${label}">
+  </div>`;
+}
+
+function renderProducts(){
+  const productNames=[
+    'VAULT Cinematic',
+    'VAULT Moody',
+    'VAULT Nature'
+  ];
+
+  document.querySelectorAll('.prod').forEach((card,i)=>{
+    const item=images['products|'+productNames[i]];
+    if(!item || !item.before || !item.after) return;
+
+    const old=card.querySelector('.pcmp');
+    if(old){
+      old.outerHTML=comparison(
+        item.before,
+        item.after,
+        productNames[i]
+      );
+    }
+  });
+}
+
+var pg=document.getElementById('pgrid');
+
+document.addEventListener('input',function(e){
+  if(e.target.type==='range'){
+    e.target.parentNode.style.setProperty(
+      '--pos',
+      e.target.value+'%'
+    );
+  }
+});
+
+function route(h){
+  if(h===undefined) h=location.hash.slice(1);
+
+  var c=C[h];
+  var v=document.getElementById('cview');
+
+  var home=document.querySelectorAll(
+    '.hero,#collections,#products,#faq,#about,#contact'
+  );
+
+  if(c){
+    home.forEach(e=>e.style.display='none');
+
+    document.getElementById('cvK').textContent=
+      c.p.length+' presets';
+
+    document.getElementById('cvT').textContent=c.n;
+    document.getElementById('cvD').textContent=c.d;
+
+    document.getElementById('cvBuy').href=
+      'https://wa.me/'+WA+'?text='+
+      encodeURIComponent('Hi VAULT, I want the '+c.n+' presets');
+
+    pg.innerHTML=c.p.map(function(name,i){
+
+      var item=images[h+'|'+name];
+
+      var content;
+
+      if(item && item.before && item.after){
+        content=comparison(item.before,item.after,name);
+      }else{
+        content=`
+        <div class="pcmp">
+          <div class="scene b"></div>
+          <div class="scene a"></div>
+          <span class="ptag l">Before</span>
+          <span class="ptag r">After</span>
+          <div class="pdv"></div>
+          <input type="range" min="0" max="100" value="50"
+            aria-label="Compare ${name}">
+        </div>`;
+      }
+
+      return `
+      <div class="pc">
+        ${content}
+        <h4>${name}</h4>
+        <p>Preset ${i+1} of ${c.p.length}</p>
+      </div>`;
+
+    }).join('');
+
+    v.hidden=false;
+    window.scrollTo(0,0);
+
+  }else{
+    home.forEach(e=>e.style.display='');
+    v.hidden=true;
+
+    if(h){
+      var t=document.getElementById(h);
+      if(t) t.scrollIntoView();
     }
   }
-  window.addEventListener('hashchange',function(){route()});
-  document.addEventListener('click',function(e){
-    var a=e.target.closest&&e.target.closest('a[href^="#"]');
-    if(!a)return;
-    var h=a.getAttribute('href').slice(1);
-    if(!h)return;
-    e.preventDefault();
-    try{history.replaceState(null,'','#'+h)}catch(x){}
-    route(h);
-  });
+}
+
+window.addEventListener('hashchange',function(){
   route();
+});
+
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#"]');
+  if(!a)return;
+
+  var h=a.getAttribute('href').slice(1);
+  if(!h)return;
+
+  e.preventDefault();
+
+  try{
+    history.replaceState(null,'','#'+h);
+  }catch(x){}
+
+  route(h);
+});
+
+loadVaultImages();
+route();
 </script>
 </body>
 </html>

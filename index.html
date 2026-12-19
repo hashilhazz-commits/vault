@@ -382,7 +382,19 @@ footer a:hover{color:var(--gold)}
 
   path = path.replace(/^vault-images\//, '');
 
-  return sb.storage.from('vault-images').getPublicUrl(path).data.publicUrl;
+  path = path.split('/').map(function(part) {
+    try {
+      return decodeURIComponent(part);
+    } catch (error) {
+      return part;
+    }
+  }).join('/');
+
+  var result = sb.storage
+    .from('vault-images')
+    .getPublicUrl(path);
+
+  return result.data.publicUrl;
 }
 
   function comparison(before, after, label, fallbackFilter) {

@@ -77,6 +77,14 @@ h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,43px)}
 .pc p{color:var(--muted);font-size:12px}
 .pcmp{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#252522;user-select:none;--pos:50%}
 .pcmp .b{filter:saturate(.3) contrast(.85) brightness(1.05)}
+  .pcmp img.b,
+.pcmp img.a{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
 .pcmp .a{clip-path:inset(0 0 0 var(--pos))}
 .ptag{position:absolute;top:10px;padding:3px 10px;border-radius:999px;background:rgba(10,10,9,.7);color:#fff;font-size:11px;z-index:2}
 .ptag.l{left:10px}.ptag.r{right:10px}

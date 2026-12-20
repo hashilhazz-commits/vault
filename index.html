@@ -70,6 +70,20 @@ h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,43px)}
 .c2 .scene{filter:saturate(1.4) contrast(1.3) hue-rotate(-35deg) brightness(.8)}
 .c3 .scene{filter:saturate(.8) sepia(.45) contrast(1.05) brightness(1.1) hue-rotate(-8deg)}
 
+.offers{padding:56px 0 0}
+.otrack{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
+.otrack::-webkit-scrollbar{display:none}
+.ocard{flex:0 0 min(78%,300px);scroll-snap-align:start;background:var(--card);border-radius:18px;overflow:hidden}
+.oimg{position:relative;aspect-ratio:4/3;background:#252522}
+.oimg img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.ooff{position:absolute;top:12px;left:12px;background:var(--gold);color:#171714;font-size:11px;font-weight:700;padding:4px 11px;border-radius:999px}
+.obody{padding:14px 16px 18px}
+.ocol{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.obody h3{font-family:'Playfair Display',Georgia,serif;font-size:20px;margin:4px 0 10px}
+.oprice{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.oprice s{color:var(--muted)}
+.oprice b{font-size:22px}
+.obody .button{width:100%;padding:12px;font-size:12px}
 .buy{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;color:#e2c98e}
 .fl a+a{margin-left:16px}
 .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
@@ -186,6 +200,14 @@ footer a:hover{color:var(--gold)}
     <p>Give every photograph its own story. Discover thoughtfully crafted Lightroom presets made for creators, photographers and visual storytellers.</p>
     <a class="button" href="#collections">DISCOVER THE COLLECTION →</a>
   </div>
+</section>
+
+<section class="section offers" id="offers" hidden>
+  <div class="section-head">
+    <div><div class="section-kicker">Limited offers</div><h2>Presets on Offer</h2></div>
+    <p>Swipe to see every preset with its price and discount.</p>
+  </div>
+  <div class="otrack" id="otrack"></div>
 </section>
 
 <section class="section" id="collections">
@@ -326,6 +348,12 @@ footer a:hover{color:var(--gold)}
 
   var WA = '917356049435';
 
+  // ===== Offer slider prices (change these) =====
+  var PRESET_PRICE = { old: 99, now: 49 };
+  // Per-preset price example: var PRICE_OVERRIDE = { 'Beauty': { old: 149, now: 79 } };
+  var PRICE_OVERRIDE = {};
+
+
   var SUPABASE_URL = 'https://rxwrnfzyhguogbcsdcth.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_aDNTSCZ-70JF12zw_9hYzw_IJoPWFPy';
 
@@ -456,6 +484,7 @@ footer a:hover{color:var(--gold)}
 
     renderProducts();
     setupCards();
+    setupOffers();
     if (C[location.hash.slice(1)]) {
       route(location.hash.slice(1));
     }
@@ -521,6 +550,61 @@ footer a:hover{color:var(--gold)}
     });
   }
 
+  var offerTimer;
+
+  function setupOffers() {
+    var sec = document.getElementById('offers');
+    var track = document.getElementById('otrack');
+    var items = [];
+
+    ['nature-travel', 'cinematic', 'portrait'].forEach(function (col) {
+      Object.keys(imageMap).forEach(function (k) {
+        if (k.indexOf(col + '|') === 0 && imageMap[k].after) {
+          items.push({ col: col, name: k.slice(col.length + 1), img: imageMap[k].after });
+        }
+      });
+    });
+
+    clearInterval(offerTimer);
+    if (!items.length) { sec.hidden = true; return; }
+
+    track.innerHTML = items.map(function (it) {
+      var pr = PRICE_OVERRIDE[it.name] || PRESET_PRICE;
+      var off = Math.max(0, Math.round((1 - pr.now / pr.old) * 100));
+      var msg = 'Hi VAULT, I want the "' + it.name + '" preset (' + C[it.col].n + ') - \u20B9' + pr.now;
+      return '<div class="ocard">' +
+        '<div class="oimg"><img src="' + it.img + '" alt="' + esc(it.name) + '" onerror="vaultFix(this)">' +
+        (off ? '<span class="ooff">' + off + '% OFF</span>' : '') + '</div>' +
+        '<div class="obody"><div class="ocol">' + esc(C[it.col].n) + '</div>' +
+        '<h3>' + esc(it.name) + '</h3>' +
+        '<div class="oprice"><s>\u20B9' + pr.old + '</s><b>\u20B9' + pr.now + '</b></div>' +
+        '<a class="button" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) +
+        '" target="_blank" rel="noopener">BUY NOW \u2192</a></div></div>';
+    }).join('');
+
+    sec.hidden = false;
+
+    if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var paused = false;
+      var hold = function () { paused = true; };
+      var release = function () { setTimeout(function () { paused = false; }, 4000); };
+      track.addEventListener('touchstart', hold, { passive: true });
+      track.addEventListener('touchend', release, { passive: true });
+      track.addEventListener('mouseenter', hold);
+      track.addEventListener('mouseleave', function () { paused = false; });
+
+      offerTimer = setInterval(function () {
+        if (paused || !track.firstElementChild) return;
+        var step = track.firstElementChild.offsetWidth + 16;
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: step, behavior: 'smooth' });
+        }
+      }, 3500);
+    }
+  }
+
   function renderProducts() {
     document.querySelectorAll('.prod').forEach(function (prod) {
       var title = prod.querySelector('h3');
@@ -553,7 +637,7 @@ footer a:hover{color:var(--gold)}
     var v = document.getElementById('cview');
 
     var home = document.querySelectorAll(
-      '.hero,#collections,#products,#faq,#about,#contact'
+      '.hero,#offers,#collections,#products,#faq,#about,#contact'
     );
 
     if (c) {
@@ -647,3 +731,4 @@ footer a:hover{color:var(--gold)}
 </script>
 </body>
 </html>
+

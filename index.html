@@ -221,7 +221,7 @@ footer a:hover{color:var(--gold)}
   <p class="cnt">10 Presets Pack</p>
   <ul><li>10 DNG preset files</li><li>Easy install guide</li><li>Works on Lightroom Mobile</li></ul>
   <div class="price"><s>₹299</s><b>₹149</b><em>50% OFF</em></div>
-  <a class="button" href="https://wa.me/919188605041?text=Hi%20VAULT%2C%20I%20want%20VAULT%20Cinematic%20pack" target="_blank" rel="noopener">BUY NOW →</a>
+  <a class="button" href="#pack-cinematic">BUY NOW →</a>
 </div>
 <div class="prod">
   <div class="pcmp"><div class="scene b"></div><div class="scene a" style="filter:saturate(.8) contrast(1.35) brightness(.8)"></div><span class="ptag l">Before</span><span class="ptag r">After</span><div class="pdv"></div><input type="range" min="0" max="100" value="50" aria-label="Compare VAULT Moody"></div>
@@ -230,7 +230,7 @@ footer a:hover{color:var(--gold)}
   <p class="cnt">10 Presets Pack</p>
   <ul><li>10 DNG preset files</li><li>Easy install guide</li><li>Works on Lightroom Mobile</li></ul>
   <div class="price"><s>₹399</s><b>₹199</b><em>50% OFF</em></div>
-  <a class="button" href="https://wa.me/919188605041?text=Hi%20VAULT%2C%20I%20want%20VAULT%20Moody%20pack" target="_blank" rel="noopener">BUY NOW →</a>
+  <a class="button" href="#pack-moody">BUY NOW →</a>
 </div>
 <div class="prod">
   <div class="pcmp"><div class="scene b"></div><div class="scene a" style="filter:saturate(1.5) sepia(.3) hue-rotate(-10deg)"></div><span class="ptag l">Before</span><span class="ptag r">After</span><div class="pdv"></div><input type="range" min="0" max="100" value="50" aria-label="Compare VAULT Nature"></div>
@@ -239,7 +239,7 @@ footer a:hover{color:var(--gold)}
   <p class="cnt">10 Presets Pack</p>
   <ul><li>10 DNG preset files</li><li>Easy install guide</li><li>Works on Lightroom Mobile</li></ul>
   <div class="price"><s>₹299</s><b>₹149</b><em>50% OFF</em></div>
-  <a class="button" href="https://wa.me/919188605041?text=Hi%20VAULT%2C%20I%20want%20VAULT%20Nature%20pack" target="_blank" rel="noopener">BUY NOW →</a>
+  <a class="button" href="#pack-nature">BUY NOW →</a>
 </div>
 </div>
 
@@ -344,6 +344,9 @@ footer a:hover{color:var(--gold)}
         ['Alpine Blue', 'saturate(1.2) hue-rotate(190deg) contrast(1.1)']
       ]
     },
+    'pack-cinematic': { n: 'VAULT Cinematic Pack', d: '10 DNG presets for Lightroom Mobile · ₹149 (50% off)', pack: true, price: '₹149', wa: '919188605041', p: [] },
+    'pack-moody': { n: 'VAULT Moody Pack', d: '10 DNG presets for Lightroom Mobile · ₹199 (50% off)', pack: true, price: '₹199', wa: '919188605041', p: [] },
+    'pack-nature': { n: 'VAULT Nature Pack', d: '10 DNG presets for Lightroom Mobile · ₹149 (50% off)', pack: true, price: '₹149', wa: '919188605041', p: [] },
     'cinematic': {
       n: 'Cinematic',
       d: 'Make every frame a story.',
@@ -565,8 +568,18 @@ footer a:hover{color:var(--gold)}
       document.getElementById('cvD').textContent = c.d;
 
       document.getElementById('cvBuy').href =
-        'https://wa.me/' + WA + '?text=' +
-        encodeURIComponent('Hi VAULT, I want the ' + c.n + ' presets');
+        'https://wa.me/' + (c.wa || WA) + '?text=' +
+        encodeURIComponent(c.pack
+          ? 'Hi VAULT, I want the ' + c.n
+          : 'Hi VAULT, I want the ' + c.n + ' presets');
+
+      document.getElementById('cvBuy').textContent = c.pack
+        ? 'BUY THE FULL PACK — ' + c.price + ' ON WHATSAPP →'
+        : 'BUY THIS COLLECTION ON WHATSAPP →';
+
+      var back = document.querySelector('#cview .back');
+      back.setAttribute('href', c.pack ? '#products' : '#collections');
+      back.textContent = c.pack ? '← Back to packs' : '← All collections';
 
       pg.innerHTML = c.p.map(function (x, i) {
         var item = imageMap[h + '|' + x[0]];
@@ -580,11 +593,16 @@ footer a:hover{color:var(--gold)}
           ) +
           '<h4>' + esc(x[0]) + '</h4>' +
           '<p>Preset ' + (i + 1) + ' of ' + c.p.length + '</p>' +
-          '<a class="button pbuy" href="https://wa.me/' + WA + '?text=' +
-          encodeURIComponent('Hi VAULT, I want the "' + x[0] + '" preset (' + c.n + ')') +
-          '" target="_blank" rel="noopener">BUY THIS PRESET →</a>' +
+          (c.pack ? '' :
+            '<a class="button pbuy" href="https://wa.me/' + WA + '?text=' +
+            encodeURIComponent('Hi VAULT, I want the "' + x[0] + '" preset (' + c.n + ')') +
+            '" target="_blank" rel="noopener">BUY THIS PRESET →</a>') +
           '</div>';
       }).join('');
+
+      if (!c.p.length) {
+        pg.innerHTML = '<p style="color:var(--muted)">Preview of the presets in this pack is coming soon.</p>';
+      }
 
       v.hidden = false;
       window.scrollTo(0, 0);

@@ -70,7 +70,25 @@ h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,43px)}
 .c2 .scene{filter:saturate(1.4) contrast(1.3) hue-rotate(-35deg) brightness(.8)}
 .c3 .scene{filter:saturate(.8) sepia(.45) contrast(1.05) brightness(1.1) hue-rotate(-8deg)}
 
+.offerbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px;border:1px solid var(--gold);border-radius:20px;background:linear-gradient(135deg,rgba(226,201,142,.22),rgba(184,149,75,.07))}
+.offerbar:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:shine 5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.ob-badge{flex:0 0 auto;width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#f0dba4,#b8954b);color:#171714;display:grid;place-items:center;align-content:center;line-height:1;animation:obpulse 2.6s ease-in-out infinite}
+.ob-badge b{font-size:20px;font-weight:800}
+.ob-badge small{font-size:11px;font-weight:700;letter-spacing:1px}
+@keyframes obpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.ob-main{flex:1;min-width:0}
+.ob-title{display:block;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.ob-msgs{position:relative;display:block;height:21px;overflow:hidden}
+.ob-msgs span{position:absolute;inset:0;display:flex;align-items:center;gap:7px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;white-space:nowrap;font-size:15px;font-weight:700}
+.ob-msgs span.on{opacity:1;transform:none;transition-delay:.3s}
+.ob-msgs b{color:var(--gold)}
+.ob-msgs s{color:var(--muted);font-weight:500;font-size:13px}
+.ob-go{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;font-weight:700}
+@media(max-width:420px){.ob-msgs span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.offerbar:after,.ob-badge{animation:none}}
 .offers{padding:56px 0 0}
+#collections{padding-top:40px}
 .otrack{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
 .otrack::-webkit-scrollbar{display:none}
 .ocard{flex:0 0 min(78%,300px);scroll-snap-align:start;background:var(--card);border-radius:18px;overflow:hidden}
@@ -202,13 +220,21 @@ footer a:hover{color:var(--gold)}
   </div>
 </section>
 
-<section class="section offers" id="offers" hidden>
-  <div class="section-head">
-    <div><div class="section-kicker">Limited offers</div><h2>Presets on Offer</h2></div>
-    <p>Swipe to see every preset with its price and discount.</p>
-  </div>
-  <div class="otrack" id="otrack"></div>
-</section>
+<a class="offerbar" id="offerbar" href="#products">
+  <span class="ob-badge"><b>50%</b><small>OFF</small></span>
+  <span class="ob-main">
+    <span class="ob-title">Special offer</span>
+    <span class="ob-msgs">
+      <span class="on">Preset packs at half price</span>
+      <span>Cinematic Pack <b>₹149</b> <s>₹299</s></span>
+      <span>Moody Pack <b>₹199</b> <s>₹399</s></span>
+      <span>Nature Pack <b>₹149</b> <s>₹299</s></span>
+      <span>All 3 packs <b>₹399</b> · Save ₹98</span>
+      <span>Free sample on WhatsApp</span>
+    </span>
+  </span>
+  <span class="ob-go">→</span>
+</a>
 
 <section class="section" id="collections">
   <div class="section-head">
@@ -223,6 +249,14 @@ footer a:hover{color:var(--gold)}
     <a class="collection c2" href="#cinematic"><div class="scene"></div><div><h3>Cinematic</h3><p>Make every frame a story.</p><span class="buy">View presets →</span></div></a>
     <a class="collection c3" href="#portrait"><div class="scene"></div><div><h3>Portrait</h3><p>Timeless tones for every face.</p><span class="buy">View presets →</span></div></a>
   </div>
+</section>
+
+<section class="section offers" id="offers" hidden>
+  <div class="section-head">
+    <div><div class="section-kicker">Limited offers</div><h2>Presets on Offer</h2></div>
+    <p>Swipe to see every preset with its price and discount.</p>
+  </div>
+  <div class="otrack" id="otrack"></div>
 </section>
 
 <section class="section" id="products">
@@ -345,6 +379,17 @@ footer a:hover{color:var(--gold)}
     links.classList.remove('open');
     btn.setAttribute('aria-expanded', false);
   });
+
+  (function () {
+    var m = document.querySelectorAll('#offerbar .ob-msgs span');
+    var i = 0;
+    if (m.length < 2) return;
+    setInterval(function () {
+      m[i].classList.remove('on');
+      i = (i + 1) % m.length;
+      m[i].classList.add('on');
+    }, 3000);
+  })();
 
   var WA = '917356049435';
 
@@ -637,7 +682,7 @@ footer a:hover{color:var(--gold)}
     var v = document.getElementById('cview');
 
     var home = document.querySelectorAll(
-      '.hero,#offers,#collections,#products,#faq,#about,#contact'
+      '.hero,#offerbar,#offers,#collections,#products,#faq,#about,#contact'
     );
 
     if (c) {
@@ -731,4 +776,3 @@ footer a:hover{color:var(--gold)}
 </script>
 </body>
 </html>
-

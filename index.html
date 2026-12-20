@@ -928,23 +928,34 @@ if (row.amount !== null && row.amount !== undefined) {
   }
 
   function renderProducts() {
-    document.querySelectorAll('.prod').forEach(function (prod) {
-      var title = prod.querySelector('h3');
-      var box = prod.querySelector('.pcmp');
+  document.querySelectorAll('.prod').forEach(function (prod) {
+    var title = prod.querySelector('h3');
+    var box = prod.querySelector('.pcmp');
 
-      if (!title || !box) return;
+    if (!title || !box) return;
 
-      var item = imageMap['products|' + title.textContent.trim()];
-      if (!item || !item.before || !item.after) return;
+    var name = title.textContent.trim();
+    var item = imageMap['products|' + name];
+    var amount = priceMap['products|' + name];
 
+    if (item && item.before && item.after) {
       box.innerHTML = sliderHTML(
         item.before,
         item.after,
-        title.textContent.trim(),
+        name,
         ''
       );
-    });
-  }
+    }
+
+    if (amount !== undefined) {
+      var price = prod.querySelector('.price');
+
+      if (price) {
+        price.innerHTML = '<b>₹' + amount + '</b>';
+      }
+    }
+  });
+}
 
   document.addEventListener('input', function (e) {
     if (e.target.type === 'range') {

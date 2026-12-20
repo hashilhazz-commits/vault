@@ -232,9 +232,15 @@ const b=$("before").files[0];
 const a=$("after").files[0];
 const c=$("collection").value;
 const p=$("preset").value==="__new"?$("newPreset").value.trim():$("preset").value;
+const amount=$("amount").value.trim();
 
 if(!p){
 $("status").textContent="Type the new preset name.";
+return;
+}
+
+if(amount===""||!Number.isFinite(Number(amount))||Number(amount)<0){
+$("status").textContent="Enter a valid amount in rupees.";
 return;
 }
 
@@ -256,7 +262,8 @@ const {error}=await sb.from("vault_images").upsert({
 collection:c,
 preset_name:p,
 before_path,
-after_path
+after_path,
+amount:Number(amount)
 },{onConflict:"collection,preset_name"});
 
 if(error)throw error;
@@ -264,6 +271,7 @@ if(error)throw error;
 $("status").textContent="Uploaded successfully. Refresh the public website to see the images.";
 $("before").value="";
 $("after").value="";
+$("amount").value="";
 
 if(!lists[c].includes(p)&&!(extra[c]||[]).includes(p)){
 (extra[c]=extra[c]||[]).push(p);

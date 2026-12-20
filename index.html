@@ -783,7 +783,7 @@ var priceMap = {};
   async function loadImages() {
     var result = await sb
       .from('vault_images')
-      .select('collection,preset_name,before_path,after_path');
+.select('collection,preset_name,before_path,after_path,amount');
 
     if (result.error) {
       console.error('VAULT image loading error:', result.error);

@@ -156,10 +156,57 @@ h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,43px)}
 
 .about{margin-top:80px;padding:55px;background:var(--card);border-radius:22px;display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
 .about p{color:var(--muted);line-height:1.9;font-size:15px}
-footer{margin-top:75px;padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px}
-footer a:hover{color:var(--gold)}
-.dev{text-align:center;color:var(--muted);font-size:12px;padding:0 0 4px}
-.dev a{color:inherit;text-decoration:underline}
+/* VAULT PREMIUM FOOTER */
+.vault-footer {
+  margin-top: 75px;
+  padding: 35px 25px;
+  background: #25231f;
+  color: #f8f6f1;
+  border-radius: 22px 22px 0 0;
+  border-top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 22px;
+  text-align: left;
+  font-size: inherit;
+}
+
+.footer-left,
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+
+.footer-left span,
+.footer-right span {
+  font-size: 13px;
+  color: #d0cdc4;
+}
+
+.footer-right strong {
+  font-size: 14px;
+  color: #fff;
+}
+
+.vault-footer a {
+  color: #d5b477;
+  text-decoration: none;
+}
+
+.vault-footer a:hover {
+  opacity: .7;
+}
+
+@media(max-width:560px) {
+  .vault-footer {
+    padding: 28px 20px;
+  }
+}
 #home{padding-bottom:28px}
 
 @media(max-width:800px){

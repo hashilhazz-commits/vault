@@ -779,48 +779,39 @@ var priceMap = {};
       '<input type="range" min="0" max="100" value="50" aria-label="Compare ' + esc(label) + '">' +
       '</div>';
   }
-
   async function loadImages() {
-  var result = await sb
-    .from('vault_images')
-    .select('collection,preset_name,before_path,after_path,amount');
+    var result = await sb
+      .from('vault_images')
+      .select('collection,preset_name,before_path,after_path,amount');
 
-  if (result.error) {
-    console.error('VAULT image loading error:', result.error);
-    return;
-  }
-
-  (result.data || []).forEach(function (row) {
-    var col = C[row.collection];
-
-    if (col && !col.p.some(function (x) {
-      return x[0] === row.preset_name;
-    })) {
-      col.p.push([row.preset_name, '', 0]);
+    if (result.error) {
+      console.error('VAULT image loading error:', result.error);
+      return;
     }
 
-    imageMap[row.collection + '|' + row.preset_name] = {
-      before: publicImage(row.before_path),
-      after: publicImage(row.after_path)
-    };
+    (result.data || []).forEach(function (row) {
+      var col = C[row.collection];
 
-    if (row.amount !== null && row.amount !== undefined) {
-      priceMap[row.collection + '|' + row.preset_name] = row.amount;
-    }
-  });
+      if (col && !col.p.some(function (x) {
+        return x[0] === row.preset_name;
+      })) {
+        col.p.push([row.preset_name, '', 0]);
+      }
 
-  renderProducts();
-  setupCards();
-  setupOffers();
+      imageMap[row.collection + '|' + row.preset_name] = {
+        before: publicImage(row.before_path),
+        after: publicImage(row.after_path)
+      };
 
-  if (C[location.hash.slice(1)]) {
-    route(location.hash.slice(1));
-  }
-}
+      if (row.amount !== null && row.amount !== undefined) {
+        priceMap[row.collection + '|' + row.preset_name] = row.amount;
+      }
+    });
 
     renderProducts();
     setupCards();
     setupOffers();
+
     if (C[location.hash.slice(1)]) {
       route(location.hash.slice(1));
     }

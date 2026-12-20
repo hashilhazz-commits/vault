@@ -933,35 +933,51 @@ var priceMap = {};
   }
 
   function renderProducts() {
+
   document.querySelectorAll('.prod').forEach(function (prod) {
+
     var title = prod.querySelector('h3');
     var box = prod.querySelector('.pcmp');
 
     if (!title || !box) return;
 
+    // Make sure product name is visible
+    title.style.display = 'block';
+    title.style.visibility = 'visible';
+    title.style.opacity = '1';
+
     var name = title.textContent.trim();
+
+    // Load images from Supabase
     var item = imageMap['products|' + name];
-    var amount = priceMap['products|' + name];
 
     if (item && item.before && item.after) {
+
       box.innerHTML = sliderHTML(
         item.before,
         item.after,
         name,
         ''
       );
+
     }
 
+    // Load price from Supabase
+    var amount = priceMap['products|' + name];
+
     if (amount !== undefined) {
+
       var price = prod.querySelector('.price');
 
       if (price) {
         price.innerHTML = '<b>₹' + amount + '</b>';
       }
-    }
-  });
-}
 
+    }
+
+  });
+
+}
   document.addEventListener('input', function (e) {
     if (e.target.type === 'range') {
       e.target.parentNode.style.setProperty('--pos', e.target.value + '%');

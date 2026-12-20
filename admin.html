@@ -67,6 +67,7 @@ img{width:100%;height:130px;object-fit:cover;margin-top:8px;border-radius:8px}
 
 <button id="upload">Upload images</button>
 <p id="status"></p>
+<button id="del" style="background:#b3261e">Delete selected preset</button>
 <button id="logout" style="background:#777">Log out</button>
 </section>
 </main>
@@ -164,6 +165,50 @@ if(data.session)loggedIn();
 $("logout").onclick=async()=>{
 await sb.auth.signOut();
 location.reload();
+};
+
+$("del").onclick=async()=>{
+const c=$("collection").value;
+const p=$("preset").value;
+if(p==="__new"){
+$("status").textContent="Select an existing preset to delete.";
+return;
+}
+if(!confirm('Delete "'+p+'" from this section? This cannot be undone.'))return;
+
+$("del").disabled=true;
+$("status").textContent="Deleting…";
+
+try{
+const {data:gone,error}=await sb.from("vault_images")
+.delete().eq("collection",c).eq("preset_name",p).select("before_path,after_path");
+if(error)throw error;
+
+if(!gone||!gone.length){
+$("status").textContent="Nothing was deleted. Either this preset has no upload yet, or the delete permission is missing in Supabase.";
+return;
+}
+
+const paths=new Set();
+gone.forEach(r=>[r.before_path,r.after_path].forEach(x=>{
+if(!x)return;
+paths.add(x);
+try{paths.add(decodeURIComponent(x));}catch(e){}
+}));
+try{await sb.storage.from("vault-images").remove([...paths]);}catch(e){}
+
+if(!lists[c].includes(p)){
+extra[c]=(extra[c]||[]).filter(n=>n!==p);
+}
+fill();
+$("status").textContent=lists[c].includes(p)
+?"Images removed. This default preset will show its placeholder again. Refresh the public website."
+:"Preset deleted. Refresh the public website.";
+}catch(e){
+$("status").textContent="Delete failed: "+e.message;
+}finally{
+$("del").disabled=false;
+}
 };
 
 async function put(file,side,collection,preset){

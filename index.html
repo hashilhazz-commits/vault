@@ -796,10 +796,13 @@ var priceMap = {};
         col.p.push([row.preset_name, '', 0]);
       }
       imageMap[row.collection + '|' + row.preset_name] = {
-        before: publicImage(row.before_path),
-        after: publicImage(row.after_path)
-      };
-    });
+  before: publicImage(row.before_path),
+  after: publicImage(row.after_path)
+};
+
+if (row.amount !== null && row.amount !== undefined) {
+  priceMap[row.collection + '|' + row.preset_name] = row.amount;
+}
 
     renderProducts();
     setupCards();

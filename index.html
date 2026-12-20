@@ -439,19 +439,39 @@ details summary {
 #contact .button.alt{background:transparent;border:1px solid #b8954b;color:#171714}
 #contact .button.alt:hover{background:#b8954b;color:#171714}
 #contact p,#about p{color:#5b5848}
-  /* FIX: OUR PRESETS PRODUCT TITLES */
-#products .prods .prod h3 {
+/* VAULT - FORCE PRODUCT TITLES VISIBLE */
+#products .prods {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+}
+
+#products .prod {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
-  position: relative !important;
-  z-index: 5 !important;
+  color: #25231f !important;
+}
+
+#products .prod h3 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: static !important;
   color: #25231f !important;
   font-family: 'Playfair Display', Georgia, serif !important;
   font-size: 22px !important;
   font-weight: 700 !important;
+  line-height: 1.4 !important;
   margin: 14px 6px 8px !important;
-  min-height: 28px;
+  height: auto !important;
+  min-height: 30px !important;
+}
+
+@media(max-width:800px) {
+  #products .prods {
+    grid-template-columns: 1fr !important;
+  }
 }
 </style>
 </head>

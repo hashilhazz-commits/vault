@@ -47,6 +47,7 @@ img{width:100%;height:130px;object-fit:cover;margin-top:8px;border-radius:8px}
 
 <label>Preset / Product</label>
 <select id="preset"></select>
+<input id="newPreset" class="hidden" placeholder="New preset name (e.g. Sunset Glow)" style="margin-top:10px">
 
 <div class="row">
 <div>
@@ -94,13 +95,31 @@ const lists={
 ]
 };
 
+const extra={};
+
+function toggleNew(){
+$("newPreset").classList.toggle("hidden",$("preset").value!=="__new");
+}
+
 function fill(){
-$("preset").innerHTML=lists[$("collection").value]
-.map(n=>`<option>${n}</option>`).join("");
+const c=$("collection").value;
+const names=[...lists[c],...(extra[c]||[]).filter(n=>!lists[c].includes(n))];
+$("preset").innerHTML=names.map(n=>`<option>${n}</option>`).join("")
++(c==="products"?"":`<option value="__new">+ Add new preset...</option>`);
+toggleNew();
 }
 
 $("collection").onchange=fill;
+$("preset").onchange=toggleNew;
 fill();
+
+async function loadExtra(){
+const {data}=await sb.from("vault_images").select("collection,preset_name");
+(data||[]).forEach(r=>{
+(extra[r.collection]=extra[r.collection]||[]).push(r.preset_name);
+});
+fill();
+}
 
 function preview(input,img){
 $(input).onchange=()=>{
@@ -118,6 +137,7 @@ preview("after","ap");
 function loggedIn(){
 $("loginBox").classList.add("hidden");
 $("manageBox").classList.remove("hidden");
+loadExtra();
 }
 
 $("login").onclick=async()=>{
@@ -156,7 +176,12 @@ $("upload").onclick=async()=>{
 const b=$("before").files[0];
 const a=$("after").files[0];
 const c=$("collection").value;
-const p=$("preset").value;
+const p=$("preset").value==="__new"?$("newPreset").value.trim():$("preset").value;
+
+if(!p){
+$("status").textContent="Type the new preset name.";
+return;
+}
 
 if(!b||!a){
 $("status").textContent="Choose both Before and After images.";
@@ -184,6 +209,12 @@ if(error)throw error;
 $("status").textContent="Uploaded successfully. Refresh the public website to see the images.";
 $("before").value="";
 $("after").value="";
+
+if(!lists[c].includes(p)&&!(extra[c]||[]).includes(p)){
+(extra[c]=extra[c]||[]).push(p);
+}
+$("newPreset").value="";
+fill();
 
 }catch(e){
 $("status").textContent="Upload failed: "+e.message;

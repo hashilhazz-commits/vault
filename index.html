@@ -189,6 +189,197 @@ footer a:hover{color:var(--gold)}
 }
 @media print{.nav-shell{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.collection .cimg.on{animation:none;transform:none}}
+  /* ==================================
+   VAULT - CREATOR STOREFRONT DESIGN
+   ================================== */
+
+body {
+  background: #f8f6f1;
+  color: #25231f;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: rgba(248,246,241,.95);
+  border-bottom: 1px solid #e8e1d5;
+  backdrop-filter: blur(12px);
+}
+
+nav a {
+  color: #39352e;
+  font-weight: 600;
+  transition: .3s;
+}
+
+nav a:hover {
+  color: #b18a48;
+}
+
+/* HERO SECTION */
+
+.hero {
+  min-height: 520px;
+  margin: 25px auto;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #252522;
+  box-shadow: 0 15px 40px rgba(0,0,0,.10);
+}
+
+.hero-content {
+  padding: 65px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.hero p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* BUTTONS */
+
+button,
+.btn,
+.hero a {
+  border-radius: 50px;
+  transition: .3s ease;
+}
+
+button:hover,
+.btn:hover,
+.hero a:hover {
+  transform: translateY(-3px);
+}
+
+/* SECTION HEADINGS */
+
+section h2 {
+  font-size: clamp(27px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #29251f;
+}
+
+section {
+  margin-bottom: 55px;
+}
+
+/* COLLECTION AND PRODUCT CARDS */
+
+.collection-card,
+.product-card,
+.offer-card {
+  background: #fff;
+  border: 1px solid #eee8dd;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(45,35,20,.05);
+  transition: .3s ease;
+}
+
+.collection-card:hover,
+.product-card:hover,
+.offer-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 35px rgba(45,35,20,.12);
+}
+
+.collection-card img,
+.product-card img {
+  transition: .5s ease;
+}
+
+.collection-card:hover img,
+.product-card:hover img {
+  transform: scale(1.04);
+}
+
+/* OFFER BANNER */
+
+.offer-banner {
+  border-radius: 22px;
+  background: #29251f;
+  color: #fff;
+  padding: 30px;
+}
+
+/* FAQ */
+
+details {
+  background: #fff;
+  border: 1px solid #eee8dd;
+  border-radius: 15px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+
+details summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ABOUT AND CONTACT */
+
+#about,
+#contact {
+  background: #fff;
+  border: 1px solid #eee8dd;
+  border-radius: 24px;
+  padding: 30px;
+}
+
+/* FOOTER */
+
+footer {
+  background: #25231f;
+  color: #f8f6f1;
+  border-radius: 22px 22px 0 0;
+  padding: 35px 25px;
+  text-align: left;
+}
+
+footer a {
+  color: #d5b477;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width:768px) {
+
+  .hero {
+    min-height: 460px;
+    margin: 15px 0;
+    border-radius: 20px;
+  }
+
+  .hero-content {
+    padding: 35px 24px;
+  }
+
+  .hero h1 {
+    font-size: 40px;
+  }
+
+  section {
+    margin-bottom: 38px;
+  }
+
+  #about,
+  #contact {
+    padding: 22px;
+  }
+
+  footer {
+    padding: 28px 20px;
+  }
+
+}
 </style>
 </head>
 <body>
